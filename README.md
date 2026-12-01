@@ -1,6 +1,6 @@
 # VIctory Near
 
-**[Download the latest release](https://github.com/Dark3581/VIctory-Near/releases/latest/download/VIctory-Near-Public.zip)** (Windows, a test build) ·
+**[Download the latest release](https://github.com/Dark3581/VIctory-Near/releases/latest/download/VIctory-Near-Public.zip)** (Windows) ·
 [all releases](https://github.com/Dark3581/VIctory-Near/releases)
 
 A build of **[VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA)** that can

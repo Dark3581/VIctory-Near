@@ -19,7 +19,7 @@ itself brings is in [its own README](docs/README-victory-nvidia.md).
 
 
 **Pages:** [how it differs, and why](docs/how-it-differs.md) · [weaker PCs](docs/low-spec.md) · [preload and the caches](docs/caches.md) ·
-[how to test](docs/testing.md) · [contributing](CONTRIBUTING.md) · [authors](AUTHORS.md)
+[how to test](docs/testing.md) · [every run we measured](docs/measurements.md) · [contributing](CONTRIBUTING.md) · [authors](AUTHORS.md)
 
 ## Start
 
@@ -104,13 +104,16 @@ made the same code changes; the F1 settings make the same bytes (a test compares
 
 | Run | Typical fps (10% / 90%) | Draws a frame | CPU work a frame | Seconds with a frame over 0.2 s |
 | --- | --- | --- | --- | --- |
-| title's own distances | 13.0 (10.1 / 17.6) | 6,323 | 46 ms | 24 of 381 |
-| DISTANCE 0.3 alone | 14.3 (12.6 / 17.2) | 4,676 | 45 ms | 11 of 212 |
-| 0.1 alone | 16.7 (14.7 / 18.7) | 4,405 | 39 ms | 7 of 256 |
-| + far versions off | 17.2 (13.2 / 19.7) | 2,782 | 39 ms | 7 of 198 |
-| + objects to 100 m | 17.2 (14.0 / 20.4) | 2,953 | 37 ms | 4 of 181 |
-| roads 0.6, objects 100 m, drop behind, fast order, look ahead, shadows (no water) | 18.0 (12.8 / 25.7) | 1,985 | 35 ms | 28 of 1,060 |
-| the same, with water to 200 m | 14.9 (12.7 / 17.5) | 3,067 | 47 ms | not counted |
+| title's own distances | 13.0 (10.1 / 17.8) | 6,172 | 46 ms | 24 of 381 |
+| DISTANCE 0.3 alone | 14.3 (12.0 / 17.6) | 4,676 | 45 ms | 11 of 212 |
+| 0.1 alone | 16.7 (14.7 / 18.8) | 4,405 | 39 ms | 7 of 256 |
+| + far versions off | 17.8 (13.2 / 19.9) | 2,730 | 39 ms | 7 of 198 |
+| + objects to 100 m | 17.2 (14.0 / 20.6) | 2,953 | 37 ms | 4 of 181 |
+| roads 0.6, objects 100 m, drop behind, fast order, look ahead, shadows (no water) | 18.0 (12.8 / 25.8) | 1,985 | 35 ms | 28 of 1,060 |
+| the same, with water to 200 m (**this release's settings**) | 14.9 (12.7 / 17.6) | 3,067 | 47 ms | not counted |
+
+**These are not all the runs.** The others, slower ones at similar settings among them (13.5 to 14.7), are in
+[every run we measured](docs/measurements.md), with the data the table is made from.
 
 Two more measurements:
 

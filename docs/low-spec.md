@@ -32,8 +32,8 @@ setting does, not from a measurement.
 
 ## What to expect
 
-On our 8 GB cards: about **15 to 18 fps** in the world on the faster one with these settings, against 13 with the
-title's own. Not 30. And the picture is emptier: things pop in, the horizon is bare.
+On our 8 GB cards: about **15 fps** in the world on the faster one with these settings, 17 to 18 without the sea
+(`NEAR: WATER UP TO` `NONE`), against 13 with the title's own. Not 30. And the picture is emptier: things pop in, the horizon is bare.
 [All numbers](../README.md#what-we-measured).
 
 If you want more picture instead, raise `NEAR: OBJECTS UP TO` first; it is the setting you see most.

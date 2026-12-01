@@ -7,7 +7,7 @@ repository began as: about 11,400 lines added and 1,300 removed in 64 files, cou
 
 The projects this stands on make the title run **as it is**, and make running it faster. On a PC with 8 GB of card
 memory, 32 GB of RAM and a hard disk that was not enough: the card was full, the disk had thousands of
-reads waiting, and the processor prepared 6,300 draws a frame, many of them for things a kilometre away or behind
+reads waiting, and the processor prepared 6,200 draws a frame, many of them for things a kilometre away or behind
 the player.
 
 So this build adds a second question: **does it have to be loaded and drawn at all?** Three layers answer it, and they
@@ -92,7 +92,7 @@ Any of them: `START.cmd --set VICTORY_NAN_SCRUB=1`.
 
 ## Where it stands
 
-- **Better:** about 13 fps became 15 to 18 on our PC, draws a frame fell from 6,323 to between 2,000 and 3,100,
+- **Better:** about 13 fps became 15 with the sea drawn near and 17 to 18 without it on our PC, draws a frame fell from 6,172 to between 2,000 and 3,100,
   and seconds with a stutter fell from 6% to 2 to 3% of the seconds in most runs.
 - **Not there:** 30 fps. Roads can be missing for a moment at speed. The card's memory is still nearly full at 8 GB.
 - **Not known:** anything on cards we do not have. [Test reports](testing.md) are what decides what comes next.

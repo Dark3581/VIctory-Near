@@ -23,7 +23,7 @@ param(
     # the title; 4k: the stock Series X output (3840x2160).
     [ValidateSet('1440', '1080to1440', '4k')][string]$Res = '1440',
     # DLSS Super Resolution in place of the title's upscaling; needs NVIDIA Streamline (README).
-    [ValidateSet('off', 'dlaa', 'quality', 'balanced', 'performance')][string]$Dlss = 'quality',
+    [ValidateSet('off', 'dlaa', 'quality', 'balanced', 'performance', 'ultraperformance')][string]$Dlss = 'quality',
     # DLSS Frame Generation (RTX 40 or later, hardware-accelerated GPU scheduling on); needs DLSS.
     [switch]$FrameGen,
     # Frames shown for each one rendered with -FrameGen: 2 to 6 (more than 2 needs an RTX 50; the layer asks the
@@ -50,6 +50,8 @@ param(
     # PRELOAD SHADERS starts this again with it.
     [switch]$Preload,
     [hashtable]$More = @{},
+    # The script the F1 menu starts again, with its arguments, if it is another one that calls this (its -More goes with it).
+    [string]$MenuPlay = '', [string]$MenuArgs = '',
     # The build folder in the repository (cargo's --target-dir): victory.exe is <TargetDir>\<Build>\victory.exe.
     [string]$TargetDir = 'target'
 )
@@ -69,7 +71,15 @@ if (Test-Path -LiteralPath $menuFile) {
 $fpsWanted = $Fps
 if ($menu.Contains('VICTORY_MENU_CONSOLE')) { $SeriesS = $menu['VICTORY_MENU_CONSOLE'] -eq 'series-s' }
 if ($menu['VICTORY_MENU_RES'] -in '1440', '1080to1440', '4k') { $Res = $menu['VICTORY_MENU_RES'] }
-if ($menu['VICTORY_MENU_DLSS'] -in 'off', 'dlaa', 'quality', 'balanced', 'performance') { $Dlss = $menu['VICTORY_MENU_DLSS'] }
+if ($menu['VICTORY_MENU_DLSS'] -in 'off', 'dlaa', 'quality', 'balanced', 'performance', 'ultraperformance') { $Dlss = $menu['VICTORY_MENU_DLSS'] }
+# Series S: the scene's size (F1, SERIES S PICTURE), which with DLSS on is its mode; not saved yet, it is the DLSS mode's.
+$sizes = [ordered]@{ '1080' = 'dlaa'; '720' = 'quality'; '626' = 'balanced'; '540' = 'performance'; '360' = 'ultraperformance' }
+$sRes = [string]$menu['VICTORY_MENU_S_RES']
+if (-not $sRes -or -not $sizes.Contains($sRes)) {
+    $sRes = '720'
+    foreach ($size in $sizes.Keys) { if ($sizes[$size] -eq $Dlss) { $sRes = [string]$size } }
+}
+if ($SeriesS -and $Dlss -ne 'off') { $Dlss = $sizes[$sRes] }
 $timesWanted = $FrameGenX
 if ($menu.Contains('VICTORY_MENU_FRAMEGEN')) {
     # 0: off; 2 to 6: that many frames shown for each one rendered (1, from an older file: 2).
@@ -140,7 +150,7 @@ if ($Dlss -ne 'off') {
             $settings.VICTORY_TEXTURE_ROOM_PERCENT = if ($FrameGen -and $timesWanted -gt 2) { '74' } elseif ($FrameGen) { '80' } else { '86' }
         }
     } else {
-        Write-Host "No NVIDIA files in ${sl}: running without DLSS and frame generation. Get-NVIDIA-DLSS.cmd in the"
+        Write-Host "*** DLSS STAYS OFF, whatever F1 saved: no NVIDIA files in ${sl}. Get-NVIDIA-DLSS.cmd in the"
         Write-Host "repository folder fetches them from NVIDIA once (about 70 MB); VICTORY_STREAMLINE_DIR names another folder."
     }
 }
@@ -185,12 +195,13 @@ $console = if ($SeriesS) { 'series-s' } else { 'series-x' }
 $settings.VICTORY_MENU_CONSOLE = $console
 $settings.VICTORY_MENU_RES = $Res
 $settings.VICTORY_MENU_DLSS = if ($settings.VICTORY_DLSS -eq '1') { $Dlss } else { 'off' }
+$settings.VICTORY_MENU_S_RES = if ($settings.VICTORY_DLSS -eq '1') { $sRes } else { '720' }
 $settings.VICTORY_MENU_FRAMEGEN = if ($settings.VICTORY_FRAMEGEN -eq '1' -or $settings.VICTORY_FSR_FRAMEGEN -eq '1') { [string]$settings.VICTORY_FRAMEGEN_X } else { '0' }
 $settings.VICTORY_MENU_FG_TYPE = $FgType
 $settings.VICTORY_MENU_FPS = [string]$fpsWanted
 $settings.VICTORY_MENU_FILE = $menuFile
-$settings.VICTORY_MENU_PLAY = $MyInvocation.MyCommand.Path
-$settings.VICTORY_MENU_ARGS = "-Exe '$($Exe -replace "'", "''")' -Build $Build$(if ($FrameGenReady -and -not $NoFrameGenReady) { ' -FrameGenReady' })$(if ($FixedStep) { ' -FixedStep' })$(if ($TargetDir -ne 'target') { " -TargetDir '$($TargetDir -replace "'", "''")'" })"
+$settings.VICTORY_MENU_PLAY = if ($MenuPlay) { $MenuPlay } else { $MyInvocation.MyCommand.Path }
+$settings.VICTORY_MENU_ARGS = if ($MenuPlay) { $MenuArgs } else { "-Exe '$($Exe -replace "'", "''")' -Build $Build$(if ($FrameGenReady -and -not $NoFrameGenReady) { ' -FrameGenReady' })$(if ($FixedStep) { ' -FixedStep' })$(if ($TargetDir -ne 'target') { " -TargetDir '$($TargetDir -replace "'", "''")'" })" }
 
 $victory = Join-Path $repo "$TargetDir\$Build\victory.exe"
 if (-not (Test-Path $victory)) {

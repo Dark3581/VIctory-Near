@@ -18,7 +18,7 @@ No title files are in here. You need your own copy.
 itself brings is in [its own README](docs/README-victory-nvidia.md).
 
 
-**Pages:** [weaker PCs](docs/low-spec.md) · [preload and the caches](docs/caches.md) ·
+**Pages:** [how it differs, and why](docs/how-it-differs.md) · [weaker PCs](docs/low-spec.md) · [preload and the caches](docs/caches.md) ·
 [how to test](docs/testing.md) · [contributing](CONTRIBUTING.md) · [authors](AUTHORS.md)
 
 ## Start
@@ -48,6 +48,9 @@ for PCs where running it as it is does not fit.
 | Package on a hard disk | read from it | can be kept on the SSD as it is read (`GAME ON SSD: CACHE`) |
 | Our work under it | | reads in one sweep of the disk with the textures drawn now first, textures nobody looked at for 10 s let go, less RAM and processor time for the copies |
 | For | everybody | cards and PCs that do not keep up, at the cost of the far picture |
+
+The whole list, what each change is for, what we tried and took out, and the defaults that differ:
+[docs/how-it-differs.md](docs/how-it-differs.md).
 
 If your PC runs VIctory-NVIDIA well, use that: it is the better picture.
 

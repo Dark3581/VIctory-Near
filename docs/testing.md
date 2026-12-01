@@ -55,6 +55,9 @@ first good run. What made two starts of the same program differ:
   made (for example `VICTORY_BVH_MISS`, `VICTORY_NAN_SCRUB`): changing one starts this over.
 - **DLSS files missing**: the scene is then rendered at 1280x720, not 960x540.
 - **The SSD cache**: off unless turned on in F1; empty at first (see [the caches](caches.md)).
+- **The settings file.** A `victory-settings.txt` beside `victory.exe` is used if there is one, else
+  `%LOCALAPPDATA%\victory\victory-settings.txt`. The window says at the start which one was read, and F1 saves to
+  the same. Change it with the title closed. `--set` on the command line goes over it.
 - **Saves** are under `%LOCALAPPDATA%\victory\data` unless `VICTORY_DATA_DIR` names another
   folder before START.cmd.
 

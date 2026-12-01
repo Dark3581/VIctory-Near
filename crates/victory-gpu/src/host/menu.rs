@@ -46,8 +46,8 @@ const LINES: u32 = ROWS as u32 + 9;
 /// The action that preloads shaders, and what is said of it while it is picked.
 const PRELOAD: usize = 2;
 const ABOUT_PRELOAD: [&str; 3] = [
-    "MAKES EVERY SHADER AHEAD, THEN STARTS THE GAME AGAIN.",
-    "TAKES A WHILE: MAYBE A LONG TIME, DEPENDING ON HARDWARE.",
+    "MAKES THE SHADERS EARLIER RUNS DREW WITH, THEN STARTS THE",
+    "GAME AGAIN. PLAY INTO THE WORLD ONCE BEFORE.",
     "A LATER UPDATE OF THIS BUILD MAY NEED A NEW PRELOAD.",
 ];
 /// The actions that export and import the game's save (`crate::save_share`), and what is said
@@ -767,8 +767,15 @@ impl Menu {
         if let Some(dir) = path.parent() {
             let _ = std::fs::create_dir_all(dir);
         }
-        let mut kept: Vec<(String, String)> = std::fs::read_to_string(&path)
-            .unwrap_or_default()
+        let old = std::fs::read(&path).unwrap_or_default();
+        let old = match old.as_slice() {
+            [0xff, 0xfe, rest @ ..] => {
+                let units: Vec<u16> = rest.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+                String::from_utf16_lossy(&units)
+            }
+            bytes => String::from_utf8_lossy(bytes.strip_prefix(&[0xef, 0xbb, 0xbf]).unwrap_or(bytes)).into_owned(),
+        };
+        let mut kept: Vec<(String, String)> = old
             .lines()
             .filter_map(|l| l.split_once('=').map(|(k, v)| (k.trim().to_owned(), v.trim().to_owned())))
             .filter(|(k, _)| k.starts_with("VICTORY_"))

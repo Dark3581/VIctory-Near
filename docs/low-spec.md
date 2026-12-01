@@ -13,9 +13,9 @@ setting does, not from a measurement.
    17 GB of it in RAM in our runs. **16 GB of RAM: not tested**, expect paging; close everything else.
 3. Say yes when it offers the DLSS files. Without them the scene is rendered at 1280x720 instead of
    960x540, 1.8 times the pixels.
-4. **Preload.** `PRELOAD SHADERS` in F1, once, and let it finish ([how](caches.md)). This is the one thing
-   that decides whether the first evening is bearable: without it every new place stands still while its shaders
-   are made, and the title ends itself when a load stands still for about half a minute.
+4. **The first start is slow, then preload.** Every new place stands still while its shaders are made, and the
+   title ends itself when a load stands still for about half a minute (start it again: what was made is kept).
+   Once you were in the world, `PRELOAD SHADERS` in F1 ([how](caches.md)) makes those ahead.
 5. The package on an SSD if you can. If not: `GAME ON SSD: CACHE` ([how](caches.md)).
 
 ## What helps what

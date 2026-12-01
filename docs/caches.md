@@ -15,9 +15,14 @@ in it** (they are in `%LOCALAPPDATA%\victory\data`).
 new place waits for its shaders: very low fps, a busy processor, then better. They are kept, so
 the same place is faster the next time.
 
-- To do most of it ahead: F1, `PRELOAD SHADERS` (it closes the title, works for a while, and
-  starts the title again), or with the title closed:
-  `victory.exe preload "<the title's folder>"`. Stopped halfway, it goes on where it was.
+- To do most of it ahead: **play into the world once**, then F1, `PRELOAD SHADERS` (it closes the title,
+  works for a while, and starts the title again). It makes what your runs drew with, a few thousand
+  pipelines, not the 88,000 the title has; runs behind your other programs on half of the processor; stopped
+  halfway, it goes on where it was. `START.cmd --preload` is the same.
+- Everything, once, overnight: `victory.exe preload --all "<the title's folder>"` with the title closed. That
+  is 50 to 70 minutes on the PC of the table and longer on older processors.
+- **Keep the program in one folder.** The driver keeps what it made by the program's path: moved or unpacked
+  elsewhere, much of it is made again.
 - A new graphics driver, or a build that translates differently, needs part or all of it again. So do some
   switches ([which](testing.md#getting-the-same-result)).
 - The driver keeps its own cache as well. Give it room: NVIDIA Control Panel, Manage 3D settings,

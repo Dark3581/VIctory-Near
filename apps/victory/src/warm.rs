@@ -26,6 +26,20 @@ fn folder() -> Result<PathBuf> {
     Ok(cfg.cache_subdir("shaders")?.with_file_name("pipelines"))
 }
 
+/// The fewest pipelines an earlier run's list must hold for `preload` to make those alone: a run that reached
+/// the world leaves 2,000 to 5,000, one that ended at the menu a few (as VIctory-NVIDIA's `USED_LIST_MIN`).
+const USED_LIST_MIN: usize = 1000;
+
+/// Whether earlier runs left a list of the pipelines they drew with that is long enough to go by.
+pub fn used_pipelines_recorded() -> Result<bool> {
+    let list = std::fs::read_to_string(folder()?.join("early-pipelines.txt")).unwrap_or_default();
+    Ok(used_list_long_enough(&list))
+}
+
+fn used_list_long_enough(list: &str) -> bool {
+    list.lines().filter(|l| !l.trim().is_empty()).take(USED_LIST_MIN).count() == USED_LIST_MIN
+}
+
 pub fn run(jobs: Option<usize>, limit: Option<usize>, again: bool, used: bool, these: Option<String>) -> Result<()> {
     let dir = folder()?;
     if let Some(these) = these {
@@ -284,4 +298,16 @@ fn make(dir: &Path, these: &str) -> Result<()> {
     // Without what a run's end does (nothing to save, the host's threads).
     let _ = out.flush();
     std::process::exit(0)
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn a_short_list_does_not_count() {
+        let lines = |n: usize| (0..n).map(|i| format!("{i:032x}\n")).collect::<String>();
+        assert!(!super::used_list_long_enough(""));
+        assert!(!super::used_list_long_enough(&lines(super::USED_LIST_MIN - 1)));
+        assert!(super::used_list_long_enough(&lines(super::USED_LIST_MIN)));
+        assert!(!super::used_list_long_enough(&"\n".repeat(5000)));
+    }
 }

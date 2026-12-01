@@ -290,6 +290,14 @@ fn ahead_of_other_programs() {
     tracing::info!(set, "the process runs above normal priority (VICTORY_PROCESS_PRIORITY=normal: not)");
 }
 
+/// This process behind every other program: work nobody waits for (`victory preload`).
+#[cfg(windows)]
+pub fn behind_other_programs() {
+    use windows_sys::Win32::System::Threading::{GetCurrentProcess, IDLE_PRIORITY_CLASS, SetPriorityClass};
+    // SAFETY: a plain process setting.
+    unsafe { SetPriorityClass(GetCurrentProcess(), IDLE_PRIORITY_CLASS) };
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

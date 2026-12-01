@@ -27,8 +27,8 @@ itself brings is in [its own README](docs/README-victory-nvidia.md).
    title's own folder.
 2. `START.cmd`. It asks once for the folder with `game_scarlett_master.exe`, and once whether to fetch NVIDIA's
    DLSS files (say yes).
-3. **Preload before you judge it**: F1, `PRELOAD SHADERS`, and let it finish. Without it the first minutes are a slide
-   show while shaders are made ([why, and what is kept](docs/caches.md)).
+3. The first minutes are a slide show while shaders are made. **Get into the world once, then F1,
+   `PRELOAD SHADERS`**, before you judge the speed ([why, and what is kept](docs/caches.md)).
 4. F1 is the settings (kept at once), F3 the frame rate. Do not minimise the window: that ends the title.
 
 Needs: Windows 10 or 11, an NVIDIA card (8 GB tried), 32 GB of RAM (tried), the one version of the title named below.

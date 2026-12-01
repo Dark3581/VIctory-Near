@@ -230,10 +230,10 @@ pub(crate) struct Play {
 /// What a preload is, said before it begins.
 pub(crate) fn explain_preload() {
     println!();
-    println!("Preloading shaders: every shader of the title is translated, then the pipelines the game");
-    println!("made in earlier runs are built, and those it needs while loading are stored where it loads");
+    println!("Preloading shaders: every shader of the title is translated, then the pipelines earlier runs");
+    println!("drew with are built, and those it needs while loading are stored where it loads");
     println!("them from at the start, so it does not stop to make them while you play.");
-    println!("This takes a while, and possibly a long time, depending on your hardware (CPU above all).");
+    println!("This takes a while, depending on your hardware (CPU above all); other programs come first.");
     println!("What is done is kept: stopped (close this window), the next preload goes on from there.");
     println!("A later update of this build, or a new graphics driver, may need a new preload.");
     println!();
@@ -318,6 +318,28 @@ fn fidelityfx_dir(here: &Path) -> Option<PathBuf> {
     let ours = amd_home().ok();
     let beside = [here.join("fidelityfx"), here.join("amd-sdk").join("FidelityFX").join("bin"), here.to_path_buf()];
     named.into_iter().chain(ours).chain(beside).find(|d| has_fsr(d))
+}
+
+/// The settings file a start reads and the F1 menu saves to: `victory-settings.txt` beside this program if
+/// there is one, else the one in `home`.
+fn settings_file(here: &Path, home: &Path) -> PathBuf {
+    let beside = here.join("victory-settings.txt");
+    if beside.is_file() { beside } else { home.join("victory-settings.txt") }
+}
+
+/// A text file's text, as editors save it: UTF-8 with or without a mark, UTF-16 with one. A byte that is
+/// neither is replaced, so that one odd letter does not lose the file.
+fn text_of(bytes: &[u8]) -> String {
+    let wide = |pair: fn([u8; 2]) -> u16| {
+        let units: Vec<u16> = bytes[2..].chunks_exact(2).map(|c| pair([c[0], c[1]])).collect();
+        String::from_utf16_lossy(&units)
+    };
+    match bytes {
+        [0xff, 0xfe, ..] => wide(u16::from_le_bytes),
+        [0xfe, 0xff, ..] => wide(u16::from_be_bytes),
+        [0xef, 0xbb, 0xbf, rest @ ..] => String::from_utf8_lossy(rest).into_owned(),
+        _ => String::from_utf8_lossy(bytes).into_owned(),
+    }
 }
 
 /// The lines `NAME=value` of the menu's file.
@@ -921,13 +943,29 @@ pub(crate) fn prepare(o: &Play) -> Result<Ready> {
 
     let home = home()?;
     std::fs::create_dir_all(&home).with_context(|| format!("creating {}", home.display()))?;
-    let menu_file = home.join("victory-settings.txt");
-    let menu = parse_menu(&std::fs::read_to_string(&menu_file).unwrap_or_default());
+    let menu_file = settings_file(&here, &home);
+    let menu = match std::fs::read(&menu_file) {
+        Ok(bytes) => {
+            let menu = parse_menu(&text_of(&bytes));
+            println!("settings       {} read from {} (F1 saves there)", menu.len(), menu_file.display());
+            if menu.is_empty() {
+                println!("settings       none of its lines is a setting (NAME=value, the name VICTORY_...)");
+            }
+            menu
+        }
+        Err(_) => {
+            println!("settings       the defaults; F1 saves to {}", menu_file.display());
+            Vec::new()
+        }
+    };
     let picked = menu.iter().rev().find(|(k, _)| k == "VICTORY_MENU_DLSS").map(|(_, v)| v.as_str());
     if picked.unwrap_or(o.dlss.as_str()) != "off" && streamline_dir(&here).is_none() {
         offer_dlss(picked.is_some_and(|d| DLSS_MODES.contains(&d)));
     }
     let streamline = streamline_dir(&here);
+    if streamline.is_none() && picked.unwrap_or(o.dlss.as_str()) != "off" {
+        println!("*** DLSS STAYS OFF and the scene at 1280x720, whatever is saved: no NVIDIA files here. `victory.exe get-dlss` fetches them.");
+    }
     let (mut s, series_s) = settings(o, &menu, streamline.as_deref());
     // Mouse and keyboard (F1, MOUSE AND KEYBOARD; ItsMK1/VIctory-MnK-patches, GPL-3.0): the
     // bindings in `bindings.ini` here, written with the defaults the first time; a
@@ -1064,6 +1102,31 @@ pub(crate) fn hold_window() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_settings_file_beside_the_program_comes_first() {
+        let dir = std::env::temp_dir().join(format!("victory-settings-{}", std::process::id()));
+        let (here, home) = (dir.join("here"), dir.join("home"));
+        std::fs::create_dir_all(&here).unwrap();
+        assert_eq!(settings_file(&here, &home), home.join("victory-settings.txt"));
+        std::fs::write(here.join("victory-settings.txt"), "").unwrap();
+        assert_eq!(settings_file(&here, &home), here.join("victory-settings.txt"));
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn the_settings_file_is_read_as_editors_save_it() {
+        let text = "VICTORY_NEAR_CAP=150\r\nVICTORY_NEAR_WATER=\r\n";
+        let want = vec![("VICTORY_NEAR_CAP".to_owned(), "150".to_owned()), ("VICTORY_NEAR_WATER".to_owned(), String::new())];
+        let le: Vec<u8> = [0xff, 0xfe].into_iter().chain(text.encode_utf16().flat_map(u16::to_le_bytes)).collect();
+        let be: Vec<u8> = [0xfe, 0xff].into_iter().chain(text.encode_utf16().flat_map(u16::to_be_bytes)).collect();
+        let marked: Vec<u8> = [0xef, 0xbb, 0xbf].into_iter().chain(text.bytes()).collect();
+        for bytes in [text.as_bytes().to_vec(), marked, le, be, [b"# caf\xe9\r\n", text.as_bytes()].concat()] {
+            assert_eq!(parse_menu(&text_of(&bytes)), want);
+        }
+        assert!(parse_menu(&text_of(&[0xff, 0xfe, 0x41])).is_empty());
+        assert!(parse_menu(&text_of(b"")).is_empty());
+    }
 
     fn options() -> Play {
         Play {

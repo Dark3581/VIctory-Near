@@ -321,10 +321,14 @@ enum Command {
         /// The title's folder (default: the configured game folder).
         paths: Vec<PathBuf>,
         /// Threads and processes for each of its steps, to leave the rest of
-        /// the PC free (default: `VICTORY_PRELOAD_JOBS`, else each step's
-        /// own: every core to translate, two thirds of them to make).
+        /// the PC free (default: `VICTORY_PRELOAD_JOBS`, else half of the
+        /// logical processors).
         #[arg(long)]
         jobs: Option<usize>,
+        /// Make every known pipeline (tens of thousands, an hour or more),
+        /// not only those earlier runs drew with.
+        #[arg(long)]
+        all: bool,
     },
     /// Fill the block cache (`VICTORY_BLOCK_CACHE_GB`) from a read record,
     /// with no title running: what earlier runs read, taken from the package
@@ -508,17 +512,32 @@ fn main() -> Result<()> {
         #[cfg(windows)]
         Command::Warm { jobs, limit, again, used, these } => warm::run(jobs, limit, again, used, these),
         #[cfg(windows)]
-        Command::Preload { paths, jobs } => {
+        Command::Preload { paths, jobs, all } => {
+            // Behind the other programs of the PC: it takes the time nobody else wants.
+            victory_hle::runtime::behind_other_programs();
             // The launcher and the F1 menu's restart pass it as a switch.
             let jobs = jobs
                 .or_else(|| std::env::var("VICTORY_PRELOAD_JOBS").ok()?.trim().parse().ok())
-                .filter(|&n| n > 0);
-            if let Some(n) = jobs {
-                println!("Preloading on {n} threads at a time (VICTORY_PRELOAD_JOBS / --jobs).");
-            }
+                .filter(|&n| n > 0)
+                .unwrap_or_else(|| (std::thread::available_parallelism().map_or(4, |n| n.get()) / 2).max(1));
+            println!("Preloading on {jobs} threads at a time (VICTORY_PRELOAD_JOBS / --jobs).");
+            let jobs = Some(jobs);
             play::explain_preload();
             translate::precompile(paths, jobs)?;
-            warm::run(jobs, None, false, false, None)?;
+            // Only those earlier runs drew with, as VIctory-NVIDIA since ddcea18c (Gauss999) once there
+            // is a list of them; without one they are left to the run, not made by the ten thousand.
+            let recorded = warm::used_pipelines_recorded()?;
+            let Some(used) = preload_used(all, recorded) else {
+                println!("No earlier run left a list of the pipelines it drew with: the shaders are translated, the pipelines");
+                println!("are made as you play. Play once into the world, then preload again (short), or make every one of");
+                println!("them now: victory.exe preload --all (an hour or more).");
+                return Ok(());
+            };
+            println!(
+                "Pipelines: {}",
+                if used { "those earlier runs drew with (--all makes every known one, an hour or more)" } else { "every known one (--all)" }
+            );
+            warm::run(jobs, None, false, used, None)?;
             warm::into_library(jobs)
         }
         #[cfg(windows)]
@@ -607,6 +626,13 @@ fn show_config() -> Result<()> {
     Ok(())
 }
 
+/// What `preload` makes: `Some(true)`: the pipelines earlier runs drew with, `Some(false)`: every
+/// known one, `None`: none (nothing recorded yet, not asked for all).
+#[cfg(windows)]
+fn preload_used(all: bool, recorded: bool) -> Option<bool> {
+    if all { Some(false) } else { recorded.then_some(true) }
+}
+
 /// Paths given on the command line, or the configured game + test titles.
 pub(crate) fn default_paths(paths: Vec<PathBuf>) -> Result<Vec<PathBuf>> {
     if !paths.is_empty() {
@@ -661,5 +687,14 @@ mod tests {
         }
         assert_eq!(super::exported_sdk_version(&[0u8; 64]), None);
         assert_eq!(super::exported_sdk_version(b"MZ"), None);
+    }
+
+    #[cfg(windows)]
+    #[test]
+    fn preload_makes_what_runs_drew_with_unless_asked_for_all() {
+        assert_eq!(super::preload_used(false, true), Some(true));
+        assert_eq!(super::preload_used(false, false), None);
+        assert_eq!(super::preload_used(true, true), Some(false));
+        assert_eq!(super::preload_used(true, false), Some(false));
     }
 }

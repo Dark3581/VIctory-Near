@@ -1,5 +1,8 @@
 # VIctory Near
 
+**[Download the latest release](https://github.com/Dark3581/VIctory-Near/releases/latest/download/VIctory-Near-Public.zip)** (Windows, a test build) ·
+[all releases](https://github.com/Dark3581/VIctory-Near/releases)
+
 A build of **[VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA)** that can
 make the title **draw and load less**: only what is near you, in full detail, and let go of
 the rest. It is for a PC that does not keep up with the whole scene: 8 GB of card memory,

@@ -10693,6 +10693,7 @@ impl Meter {
                         if weighed < effective { "room" } else { "no room, new textures wait" }
                     );
                 }
+                crate::resource::log_holders();
                 #[cfg(feature = "diagnostics")]
                 crate::resource::log_card_parts(host().and_then(|h| h.video_memory()));
                 let first_full = crate::draw::HEAP_TEXTURES_FIRST_FULL.swap(0, Ordering::Relaxed);
